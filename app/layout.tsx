@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope, Noto_Sans_Tamil } from "next/font/google";
+// @ts-ignore CSS imports are handled by Next.js.
 import "./globals.css";
 import { AppProvider } from "@/lib/app";
 
