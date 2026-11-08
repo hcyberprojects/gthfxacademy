@@ -47,9 +47,16 @@ function assertMutation(req: Request) {
   const len = Number(req.headers.get("content-length") || 0);
   if (len > 100_000) throw new HttpError(413, "Request is too large.");
   const origin = req.headers.get("origin");
-  if (req.headers.get("x-gth") !== "1" || !origin || !allowedOrigins().has(origin)) {
-    throw new HttpError(403, "Blocked request.");
-  }
+
+console.log("AUTH CHECK", {
+  origin,
+  xgth: req.headers.get("x-gth"),
+  allowed: [...allowedOrigins()],
+});
+
+if (req.headers.get("x-gth") !== "1" || !origin || !allowedOrigins().has(origin)) {
+  throw new HttpError(403, "Blocked request.");
+}
 }
 
 export function handle(fn: (req: Request, params: Record<string, string>) => Promise<Response> | Response) {
