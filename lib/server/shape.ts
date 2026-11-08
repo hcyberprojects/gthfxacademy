@@ -1,0 +1,110 @@
+function num(value: unknown, fallback = 0) {
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function videoKeyOf(lesson: any) {
+  // YouTube URL
+  if (lesson?.youtube_url) {
+    return lesson.youtube_url;
+  }
+
+  // Uploaded video (R2)
+  const videos = lesson?.videos;
+  if (!videos) return null;
+
+  if (Array.isArray(videos)) {
+    return videos[0]?.object_key || null;
+  }
+
+  return videos.object_key || null;
+}
+
+function pdfKeyOf(lesson: any) {
+  return lesson?.pdf_path || lesson?.pdf_key || null;
+}
+
+export function shapeLesson(lesson: any, withKeys: boolean) {
+  const row: any = {
+    _id: lesson.id,
+    title: lesson.title,
+    titleTa: lesson.title_ta,
+    order: lesson.sort_order ?? 0,
+  };
+  if (withKeys) {
+    row.videoKey = videoKeyOf(lesson);
+    row.pdfKey = pdfKeyOf(lesson);
+     row.youtubeUrl = lesson.youtube_url || null;
+  }
+  return row;
+}
+
+export function shapeCourse(row: any, withKeys: boolean) {
+  const lessons = (row.lessons || [])
+    .slice()
+    .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .map((lesson: any) => shapeLesson(lesson, withKeys));
+  return {
+    _id: row.id,
+    title: row.title,
+    titleTa: row.title_ta,
+    description: row.description,
+    descriptionTa: row.description_ta,
+    thumbnail: row.thumbnail,
+    price: num(row.price),
+    discountPercent: num(row.discount_percent),
+    offerEndsAt: row.offer_ends_at,
+    tiers: row.tiers || [],
+    published: !!row.published,
+    lessons,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function shapeSettings(row: any) {
+  if (!row) return {};
+  return {
+    _id: row.id,
+    logoUrl: row.logo_url,
+    whatsapp: row.whatsapp,
+    email: row.email,
+    phone: row.phone,
+    facebook: row.facebook,
+    instagram: row.instagram,
+    youtube: row.youtube,
+    telegram: row.telegram,
+  };
+}
+
+export function shapeSignal(row: any, locked = false) {
+  if (locked) return { _id: row.id, tier: row.tier, locked: true, createdAt: row.created_at };
+  return {
+    _id: row.id,
+    tier: row.tier,
+    pair: row.pair,
+    direction: row.direction,
+    entry: row.entry,
+    sl: row.sl,
+    tp: row.tp,
+    note: row.note,
+    createdAt: row.created_at,
+  };
+}
+
+export function shapeWebinar(row: any, opts: { link?: boolean; registrations?: string[]; registered?: boolean }) {
+  const out: any = {
+    _id: row.id,
+    title: row.title,
+    titleTa: row.title_ta,
+    details: row.details,
+    startsAt: row.starts_at,
+    createdAt: row.created_at,
+  };
+  if (opts.link) out.link = row.link;
+  if (opts.registrations) out.registrations = opts.registrations;
+  if (typeof opts.registered === "boolean") out.registered = opts.registered;
+  return out;
+}
+
+export const COURSE_COLUMNS = "*, lessons(*, videos(*))";

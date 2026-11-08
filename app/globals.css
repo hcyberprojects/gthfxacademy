@@ -1,0 +1,21 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+
+body { @apply font-body text-white antialiased; background: radial-gradient(1200px 700px at 80% -10%, #10275A 0%, transparent 60%), radial-gradient(900px 600px at 0% 40%, #0B1B3F 0%, transparent 55%), #04060C; background-attachment: fixed; }
+
+@layer components {
+  .glass { @apply rounded-2xl border border-gold/20 bg-white/[0.04] backdrop-blur-xl shadow-[0_8px_40px_rgba(0,0,0,.45)] transition duration-300; }
+  .glass:hover { @apply border-gold/50; }
+  .btn { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-light disabled:opacity-50; }
+  .btn-gold { @apply text-ink bg-gradient-to-r from-gold-deep via-gold to-gold-light hover:brightness-110 hover:-translate-y-0.5; }
+  .btn-line { @apply border border-gold/60 text-gold-light hover:bg-gold/10; }
+  .input { @apply w-full rounded-xl border border-gold/20 bg-black/40 px-4 py-3 outline-none transition focus:border-gold; }
+  .h-display { @apply font-display font-semibold tracking-tight; }
+  .gold-text { @apply bg-gradient-to-r from-gold-light via-gold to-gold-deep bg-clip-text text-transparent; }
+  .section { @apply mx-auto max-w-6xl px-5 py-20; }
+}
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { animation: orbit 60s linear infinite; }
+@keyframes drift { 0% { transform: translate(5%,10%);} 25% {transform: translate(60%,70%);} 50% {transform: translate(20%,30%);} 75% {transform: translate(70%,15%);} 100% {transform: translate(5%,10%);} }
+.wm { animation: drift 24s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .orbit, .wm { animation: none; } html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
