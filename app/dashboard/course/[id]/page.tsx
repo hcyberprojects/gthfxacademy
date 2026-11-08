@@ -24,9 +24,6 @@ export default function CoursePage() {
       <h1 className="h-display my-4 text-4xl">{name(c)}</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
-          {cur && console.log("CURRENT LESSON:", cur)}
-
-{cur && console.log("CURRENT LESSON:", JSON.stringify(cur, null, 2))}
 
 {cur ? (
   <SecureVideo
