@@ -192,13 +192,143 @@ function Payments() {
 }
 
 function SettingsPanel() {
-  const [s, setS] = useState<any>({}); const [msg, setMsg] = useState(""); const { t } = useApp();
-  useEffect(() => { api("/public/settings").then(setS); }, []);
-  const keys = ["whatsapp", "email", "phone", "facebook", "instagram", "youtube", "telegram"];
-  return (<div className="glass grid gap-3 p-5 md:grid-cols-2">
-    <label className="text-sm text-white/70 md:col-span-2">Logo (replace any time)<input type="file" accept="image/png,image/jpeg,image/webp" className="mt-1 block" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setS({ ...s, logoUrl: (await uploadFile(f)).publicUrl }); }} /></label>
-    {keys.map((k) => <label key={k} className="text-sm capitalize text-white/70">{k}<input className="input mt-1" value={s[k] || ""} onChange={(e) => setS({ ...s, [k]: e.target.value })} /></label>)}
-    <button className="btn btn-gold !py-2" onClick={async () => { try { const { _id, __v, createdAt, updatedAt, ...b } = s; await api("/admin/settings", { method: "PUT", body: b }); setMsg("Saved. Refresh to see the new logo."); } catch (e: any) { setMsg(e.message); } }}>Save settings</button><span className="self-center text-sm text-gold-light">{msg || t("", "")}</span></div>);
+  const [s, setS] = useState<any>({});
+  const [msg, setMsg] = useState("");
+  const { t } = useApp();
+
+  useEffect(() => {
+    api("/public/settings").then(setS);
+  }, []);
+
+  const keys = [
+    "whatsapp",
+    "email",
+    "phone",
+    "facebook",
+    "instagram",
+    "youtube",
+    "telegram",
+  ];
+
+  return (
+    <div className="glass grid gap-3 p-5 md:grid-cols-2">
+
+      <label className="text-sm text-white/70 md:col-span-2">
+        Logo (replace any time)
+
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="mt-1 block"
+          onChange={async(e)=>{
+            const f=e.target.files?.[0];
+
+            if(f){
+              setS({
+                ...s,
+                logoUrl:(await uploadFile(f)).publicUrl
+              });
+            }
+          }}
+        />
+      </label>
+
+
+      <input
+        className="input"
+        placeholder="Vision Title"
+        value={s.visionTitle || ""}
+        onChange={(e)=>setS({...s,visionTitle:e.target.value})}
+      />
+
+      <textarea
+        className="input"
+        placeholder="Vision Description"
+        value={s.visionText || ""}
+        onChange={(e)=>setS({...s,visionText:e.target.value})}
+      />
+
+
+      <input
+        className="input"
+        placeholder="Mission Title"
+        value={s.missionTitle || ""}
+        onChange={(e)=>setS({...s,missionTitle:e.target.value})}
+      />
+
+      <textarea
+        className="input"
+        placeholder="Mission Description"
+        value={s.missionText || ""}
+        onChange={(e)=>setS({...s,missionText:e.target.value})}
+      />
+
+
+      <input
+        className="input"
+        placeholder="Extra Title"
+        value={s.extraTitle || ""}
+        onChange={(e)=>setS({...s,extraTitle:e.target.value})}
+      />
+
+      <textarea
+        className="input"
+        placeholder="Extra Description"
+        value={s.extraText || ""}
+        onChange={(e)=>setS({...s,extraText:e.target.value})}
+      />
+
+
+      {keys.map((k)=>(
+        <label key={k} className="text-sm capitalize text-white/70">
+          {k}
+
+          <input
+            className="input mt-1"
+            value={s[k] || ""}
+            onChange={(e)=>setS({...s,[k]:e.target.value})}
+          />
+
+        </label>
+      ))}
+
+
+      <button
+        className="btn btn-gold !py-2"
+        onClick={async()=>{
+          try{
+
+            const {
+              _id,
+              __v,
+              createdAt,
+              updatedAt,
+              ...b
+            } = s;
+
+            await api("/admin/settings",{
+              method:"PUT",
+              body:b
+            });
+
+            setMsg("Saved successfully");
+
+          }catch(e:any){
+            setMsg(e.message);
+          }
+        }}
+      >
+        Save Settings
+      </button>
+
+
+      <span className="self-center text-sm text-gold-light">
+        {msg || t("", "")}
+      </span>
+
+
+    </div>
+  );
 }
 
 function Staff() {

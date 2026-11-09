@@ -64,9 +64,12 @@ export function shapeCourse(row: any, withKeys: boolean) {
 
 export function shapeSettings(row: any) {
   if (!row) return {};
+
   return {
     _id: row.id,
+
     logoUrl: row.logo_url,
+
     whatsapp: row.whatsapp,
     email: row.email,
     phone: row.phone,
@@ -74,6 +77,15 @@ export function shapeSettings(row: any) {
     instagram: row.instagram,
     youtube: row.youtube,
     telegram: row.telegram,
+
+    visionTitle: row.vision_title,
+    visionText: row.vision_text,
+
+    missionTitle: row.mission_title,
+    missionText: row.mission_text,
+
+    extraTitle: row.extra_title,
+    extraText: row.extra_text,
   };
 }
 
