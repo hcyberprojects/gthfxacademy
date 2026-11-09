@@ -14,10 +14,29 @@ const F: Record<string, { name: string; fields: Field[]; title: (i: any) => stri
     { k: "tiers", label: "Packages with access", type: "tiers" }, { k: "thumbnail", label: "Thumbnail", type: "image" }, { k: "published", label: "Published", type: "bool" }] },
   Coupons: { name: "coupons", title: (i) => `${i.code} · ${i.percent}% · ${i.active ? "active" : "off"}`, fields: [{ k: "code", label: "Code" }, { k: "percent", label: "Percent", type: "number" }, { k: "expiresAt", label: "Expires", type: "date" }, { k: "active", label: "Active", type: "bool" }] },
   Reviews: { name: "reviews", title: (i) => `${i.approved ? "✅" : "⏳"} ${i.name} ${"★".repeat(i.rating)} ${i.text}`, fields: [{ k: "name", label: "Name" }, { k: "rating", label: "Rating", type: "number" }, { k: "text", label: "Text", type: "area" }, { k: "approved", label: "Approved (visible on website)", type: "bool" }] },
-  Webinars: { name: "webinars", title: (i) => `${i.title} · ${i.startsAt ? new Date(i.startsAt).toLocaleString() : ""} · ${i.registrations?.length || 0} registered`, fields: [{ k: "title", label: "Title" }, { k: "titleTa", label: "Title (Tamil)" }, { k: "startsAt", label: "Starts", type: "date" }, { k: "link", label: "Join link (shown only to registered users)" }, { k: "details", label: "Details", type: "area" }] },
+  Webinars: { 
+  name: "webinars",
+  title: (i) => `${i.title} · ${i.startsAt ? new Date(i.startsAt).toLocaleString() : ""} · ${i.registrations?.length || 0} registered`,
+  fields: [
+    { k: "title", label: "Title" },
+    { k: "titleTa", label: "Title (Tamil)" },
+    { k: "imageUrl", label: "Image", type: "image" },
+    { k: "startsAt", label: "Starts", type: "date" },
+    { k: "link", label: "Join link (shown only to registered users)" },
+    { k: "details", label: "Details", type: "area" }
+  ]
+},
   Signals: { name: "signals", title: (i) => `[${i.tier}] ${i.pair} ${i.direction} ${i.entry}`, fields: [{ k: "tier", label: "Group", type: "select", options: ["free", "vip", "vvip"] }, { k: "pair", label: "Pair" }, { k: "direction", label: "Direction", type: "select", options: ["BUY", "SELL"] }, { k: "entry", label: "Entry" }, { k: "sl", label: "Stop loss" }, { k: "tp", label: "Take profit" }, { k: "note", label: "Note", type: "area" }] },
   FAQs: { name: "faqs", title: (i) => i.q, fields: [{ k: "q", label: "Question" }, { k: "qTa", label: "Question (Tamil)" }, { k: "a", label: "Answer", type: "area" }, { k: "aTa", label: "Answer (Tamil)", type: "area" }, { k: "order", label: "Order", type: "number" }] },
-  Announcements: { name: "announcements", title: (i) => i.title, fields: [{ k: "title", label: "Title" }, { k: "body", label: "Message", type: "area" }] },
+    Announcements: {
+    name: "announcements",
+    title: (i) => i.title,
+    fields: [
+      { k: "title", label: "Title" },
+      { k: "imageUrl", label: "Image", type: "image" },
+      { k: "body", label: "Message", type: "area" }
+    ]
+  },
 };
 
 function Lessons() {
