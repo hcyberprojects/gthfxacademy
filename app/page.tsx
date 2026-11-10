@@ -81,7 +81,13 @@ export default function Home() {
         <div className="grid gap-6 md:grid-cols-2">{d.webinars.map((w: any) => (
           <div key={w._id} className="glass p-6">
             <h3 className="h-display text-2xl">{lang === "ta" && w.titleTa ? w.titleTa : w.title}</h3>
-            <p className="mt-1 text-gold-light">{w.startsAt && new Date(w.startsAt).toLocaleString()}</p>
+            {w.imageUrl && (
+  <img
+    src={w.imageUrl}
+    alt={w.title}
+    className="mb-3 h-48 w-full rounded-xl object-cover"
+  />
+)}<p className="mt-1 text-gold-light">{w.startsAt && new Date(w.startsAt).toLocaleString()}</p>
             <p className="mt-2 text-sm text-white/70">{w.details}</p>
             <Link href={user ? "/dashboard" : "/register"} className="btn btn-gold mt-4 !py-2 text-sm">{t("Register", "பதிவு செய்")}</Link>
           </div>))}</div>

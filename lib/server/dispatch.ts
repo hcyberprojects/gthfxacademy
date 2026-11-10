@@ -201,7 +201,9 @@ async function home() {
     db.from("settings").select("*").eq("id", 1).maybeSingle(),
     db.from("courses").select(COURSE_COLUMNS).eq("published", true).order("created_at", { ascending: true }),
     db.from("faqs").select("*").order("sort_order", { ascending: true }),
-    db.from("webinars").select("id, title, title_ta, details, starts_at, created_at").gte("starts_at", since).order("starts_at", { ascending: true }).limit(3),
+    db.from("webinars")
+.select("id, title, title_ta, details, starts_at, link, image_url, created_at")
+.gte("starts_at", since).order("starts_at", { ascending: true }).limit(3),
     db.from("reviews").select("*").eq("approved", true).order("created_at", { ascending: false }).limit(12),
     db.from("signals").select("*").order("created_at", { ascending: false }).limit(6),
   ]);
@@ -554,13 +556,14 @@ async function updateSimple(name: string, id: string, body: any) {
     error = res.error;
     updated = !!res.data;
   } else if (name === "webinars") {
-    const input = z.object({ title: z.string().min(1).max(200).optional(), titleTa: z.string().max(200).optional().nullable(), details: z.string().max(4000).optional().nullable(), startsAt: stamp, link: z.string().max(500).optional().nullable() }).parse(body);
+    const input = z.object({ title: z.string().min(1).max(200).optional(), titleTa: z.string().max(200).optional().nullable(), details: z.string().max(4000).optional().nullable(), startsAt: stamp, link: z.string().max(500).optional().nullable(), imageUrl: z.string().max(500).optional().nullable() }).parse(body);
     const patch: any = {};
     if (input.title !== undefined) patch.title = input.title;
     if (input.titleTa !== undefined) patch.title_ta = input.titleTa || null;
     if (input.details !== undefined) patch.details = input.details || null;
     if (input.startsAt !== undefined) patch.starts_at = input.startsAt || null;
     if (input.link !== undefined) patch.link = input.link || null;
+    if (input.imageUrl !== undefined) patch.image_url = input.imageUrl || null;
     const res = await db.from("webinars").update(patch).eq("id", id).select("id").maybeSingle();
     error = res.error;
     updated = !!res.data;

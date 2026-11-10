@@ -111,6 +111,7 @@ export function shapeWebinar(row: any, opts: { link?: boolean; registrations?: s
     titleTa: row.title_ta,
     details: row.details,
     startsAt: row.starts_at,
+    imageUrl: row.image_url,
     createdAt: row.created_at,
   };
   if (opts.link) out.link = row.link;

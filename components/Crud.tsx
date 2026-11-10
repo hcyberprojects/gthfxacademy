@@ -23,9 +23,38 @@ export default function Crud({ name, fields, title }: { name: string; fields: Fi
               : x.type === "tiers" ? <div className="mt-1 flex gap-4">{["smc", "vip", "vvip"].map((t) => <label key={t} className="flex items-center gap-1"><input type="checkbox" className="accent-[#D4AF37]" checked={(f[x.k] || []).includes(t)} onChange={(e) => set(x.k, e.target.checked ? [...(f[x.k] || []), t] : (f[x.k] || []).filter((y: string) => y !== t))} />{t}</label>)}<span className="text-xs text-white/40">(none = free)</span></div>
               : x.type === "select" ? <select className="input mt-1" value={f[x.k] || ""} onChange={(e) => set(x.k, e.target.value)}><option value=""></option>{x.options!.map((o) => <option key={o}>{o}</option>)}</select>
               : x.type === "area" ? <textarea className="input mt-1" rows={3} value={f[x.k] || ""} onChange={(e) => set(x.k, e.target.value)} />
-              : x.type === "image" ? <div className="mt-1 flex items-center gap-3"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { try { set(x.k, (await uploadFile(file)).publicUrl); } catch (er: any) { setMsg(er.message); } } }} />{f[x.k] && <span className="text-xs text-gold-light">uploaded ✓</span>}</div>
+              : x.type === "image" ? <div className="mt-1 flex flex-col gap-3">
+  <input
+    type="file"
+    accept="image/png,image/jpeg,image/webp"
+    onChange={async (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        try {
+          set(x.k, (await uploadFile(file)).publicUrl);
+        } catch (er: any) {
+          setMsg(er.message);
+        }
+      }
+    }}
+  />
+
+  {f[x.k] && (
+    <div className="flex items-center gap-3">
+      <img
+        src={f[x.k]}
+        alt="Preview"
+        className="h-20 w-20 rounded-lg border border-white/20 object-cover"
+      />
+      <span className="text-xs text-gold-light">
+        uploaded ✓
+      </span>
+    </div>
+  )}
+</div>
               : x.type === "date" ? <input type="datetime-local" className="input mt-1" value={dt(f[x.k])} onChange={(e) => set(x.k, e.target.value ? new Date(e.target.value).toISOString() : null)} />
               : <input type={x.type === "number" ? "number" : "text"} className="input mt-1" value={f[x.k] ?? ""} onChange={(e) => set(x.k, x.type === "number" ? +e.target.value : e.target.value)} />}
+
           </label>))}
         <div className="flex items-center gap-3 md:col-span-2"><button className="btn btn-gold !py-2" onClick={save}>{f._id ? "Update" : "Add"}</button>{f._id && <button className="btn btn-line !py-2" onClick={() => setF({})}>Cancel</button>}<span className="text-sm text-gold-light">{msg}</span></div>
       </div>
