@@ -469,8 +469,8 @@ async function insertCollection(name: string, body: any) {
     return data.id as string;
   }
   if (name === "webinars") {
-    const input = z.object({ title: z.string().min(1).max(200), titleTa: z.string().max(200).optional().nullable(), details: z.string().max(4000).optional().nullable(), startsAt: stamp, link: z.string().max(500).optional().nullable() }).parse(body);
-    const { data, error } = await db.from("webinars").insert({ title: input.title, title_ta: input.titleTa || null, details: input.details || null, starts_at: input.startsAt || null, link: input.link || null }).select("id").single();
+    const input = z.object({ title: z.string().min(1).max(200), titleTa: z.string().max(200).optional().nullable(), details: z.string().max(4000).optional().nullable(), startsAt: stamp, link: z.string().max(500).optional().nullable(),  imageUrl: z.string().max(500).optional().nullable() }).parse(body);
+    const { data, error } = await db.from("webinars").insert({ title: input.title, title_ta: input.titleTa || null, details: input.details || null, starts_at: input.startsAt || null, link: input.link || null, image_url: input.imageUrl || null }).select("id").single();
     if (error || !data) throw new HttpError(400, "Could not save.");
     return data.id as string;
   }
