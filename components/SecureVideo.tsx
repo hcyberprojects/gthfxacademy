@@ -55,15 +55,16 @@ export default function SecureVideo({
       : youtubeUrl.split("v=")[1]?.split("&")[0];
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-black">
-      <iframe
-        className="aspect-video w-full"
-        src={`https://www.youtube.com/embed/${videoId}`}
-        title="Course video"
-        allowFullScreen
-      />
-    </div>
-  );
+  <div className="relative overflow-hidden rounded-2xl bg-black">
+    <iframe
+      className="aspect-video w-full"
+      src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&controls=1&disablekb=1`}
+      title="Course video"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowFullScreen
+    />
+  </div>
+);
 }
 
 if (err) return <p className="glass p-6 text-red-300">{err}</p>;
