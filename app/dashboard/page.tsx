@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import { Footer, Logo, Navbar } from "@/components/ui";
+import NotificationButton from "@/components/notifications/NotificationButton";
 
 export default function Dashboard() {
   const { user, loaded, t, lang, settings } = useApp(); const router = useRouter();
@@ -22,12 +23,46 @@ export default function Dashboard() {
   if (!user) return null;
   const reg = async (id: string) => { await api(`/me/webinars/${id}/register`, { method: "POST" }); load(); };
 
-  return (<><Navbar /><main className="section !py-10 space-y-10">
+ return (
+<>
+  <Navbar />
+
+  <main className="section !py-10 space-y-10">
+
+    <div className="flex justify-end">
+      <NotificationButton />
+    </div>
+
+
     <div className="glass flex items-center gap-5 p-6">
       <Logo size={64} withText={false} />
-      <div><h1 className="h-display text-3xl">{t("Hello", "வணக்கம்")}, {user.name}</h1>
-        <p className="text-sm text-white/60">{user.accessId && <>ID: <b className="text-gold-light">{user.accessId}</b> · </>}{t("Package", "தொகுப்பு")}: <b className="uppercase text-gold-light">{user.tier}</b></p></div>
-      {user.tier === "free" && <a href={`https://wa.me/${settings.whatsapp || ""}?text=Hello, I want to upgrade`} className="btn btn-gold ml-auto hidden !py-2 text-sm sm:inline-flex">{t("Upgrade", "மேம்படுத்து")}</a>}
+
+      <div>
+        <h1 className="h-display text-3xl">
+          {t("Hello", "வணக்கம்")}, {user.name}
+        </h1>
+
+        <p className="text-sm text-white/60">
+          {user.accessId && <>
+            ID: <b className="text-gold-light">{user.accessId}</b> ·
+          </>}
+
+          {t("Package", "தொகுப்பு")}: 
+          <b className="uppercase text-gold-light">
+            {user.tier}
+          </b>
+        </p>
+      </div>
+
+      {user.tier === "free" &&
+        <a
+          href={`https://wa.me/${settings.whatsapp || ""}?text=Hello, I want to upgrade`}
+          className="btn btn-gold ml-auto hidden !py-2 text-sm sm:inline-flex"
+        >
+          {t("Upgrade", "மேம்படுத்து")}
+        </a>
+      }
+
     </div>
 
     {err && <p className="glass p-4 text-red-300">{err}</p>}
