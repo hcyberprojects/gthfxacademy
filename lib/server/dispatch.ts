@@ -6,6 +6,7 @@ import { HttpError, clientIp, json, rateLimit, readJson } from "./http";
 import { shapeCourse, shapeSettings, shapeSignal, shapeWebinar, COURSE_COLUMNS } from "./shape";
 import { createUpload, signPdfGet, signVideoGet } from "./storage";
 import { adminDb, currentProfile, publicUser, requireStaffUser, requireSuperUser, requireUser, revokeSessions, userDb, type Profile } from "./supabase";
+import { sendPushNotification } from "./push-notification";
 
 const uuid = z.string().uuid();
 const tier = z.enum(["free", "smc", "vip", "vvip"]);
@@ -436,14 +437,27 @@ function shapePayment(row: any) {
 
 async function adminCreate(req: Request, params: Record<string, string>) {
   await requireStaffUser();
-  if (params.n === "payments") throw new HttpError(405, "Use student payment submission.");
+
+  if (params.n === "payments") {
+    throw new HttpError(405, "Use student payment submission.");
+  }
+
   const body = await readJson(req);
+
   const id = await insertCollection(params.n, body);
+
+  await sendPushNotification(
+    "New Update 🔔",
+    `${params.n} added in GTH Academy`
+  );
+
   const rows = await listCollection(params.n);
+
   return json(rows.find((row: any) => row._id === id) || { _id: id });
 }
 
 async function insertCollection(name: string, body: any) {
+  console.log("INSERT:", name, body);
   const db = adminDb();
   if (name === "courses") {
     const input = z.object(courseFields).parse(body);

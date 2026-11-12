@@ -9,8 +9,22 @@ export default function Crud({ name, fields, title }: { name: string; fields: Fi
   const [items, setItems] = useState<any[]>([]); const [f, setF] = useState<any>({}); const [msg, setMsg] = useState("");
   const load = () => api(`/admin/c/${name}`).then(setItems).catch((e) => setMsg(e.message));
   useEffect(() => { setF({}); load(); }, [name]);
-  const set = (k: string, v: any) => setF({ ...f, [k]: v });
-  const save = async () => { try { await api(f._id ? `/admin/c/${name}/${f._id}` : `/admin/c/${name}`, { method: f._id ? "PUT" : "POST", body: f }); setF({}); setMsg("Saved."); load(); } catch (e: any) { setMsg(e.message); } };
+  const set = (k: string, v: any) =>
+  setF((prev: any) => ({ ...prev, [k]: v }));
+  const save = async () => { 
+  try { 
+    console.log("SENDING DATA:", f);
+    await api(f._id ? `/admin/c/${name}/${f._id}` : `/admin/c/${name}`, { 
+      method: f._id ? "PUT" : "POST", 
+      body: { ...f }
+    }); 
+    setF({}); 
+    setMsg("Saved."); 
+    load(); 
+  } catch (e: any) { 
+    setMsg(e.message); 
+  } 
+};
   const del = async (id: string) => { if (confirm("Delete this item?")) { await api(`/admin/c/${name}/${id}`, { method: "DELETE" }); load(); } };
   const dt = (v: any) => (v ? new Date(v).toISOString().slice(0, 16) : "");
 
