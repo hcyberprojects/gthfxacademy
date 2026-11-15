@@ -11,7 +11,19 @@ export default function Login() {
   const [f, setF] = useState({ identifier: "", password: "" }); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr("");
-    try { const u = await api("/auth/login", { method: "POST", body: f }); setUser(u); router.push(["superadmin", "admin", "developer"].includes(u.role) ? "/admin" : "/dashboard"); }
+    try { let deviceId = localStorage.getItem("device_id");
+
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+  localStorage.setItem("device_id", deviceId);
+}
+
+const u = await api("/auth/login", {
+  method: "POST",
+  body: { ...f, deviceId }
+}); 
+
+setUser(u); router.push(["superadmin", "admin", "developer"].includes(u.role) ? "/admin" : "/dashboard"); }
     catch (x: any) { setErr(x.message); } finally { setBusy(false); }
   };
   return (

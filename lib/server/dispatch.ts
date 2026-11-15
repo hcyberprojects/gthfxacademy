@@ -170,6 +170,7 @@ async function login(req: Request) {
   const body = z.object({
     identifier: z.string().trim().min(3).max(100),
     password: z.string().min(1).max(100),
+    deviceId: z.string().optional(),
   }).parse(await readJson(req));
   let email = "";
   if (body.identifier.includes("@")) email = body.identifier.toLowerCase();
@@ -180,7 +181,29 @@ async function login(req: Request) {
     email = user.data.user?.email || "";
     if (!email) throw new HttpError(401, "Wrong ID or password, or account is inactive.");
   }
-  const profile = await signIn(email, body.password);
+    const profile = await signIn(email, body.password);
+
+  const { data: current } = await adminDb()
+    .from("profiles")
+    .select("device_ids")
+    .eq("id", profile.id)
+    .maybeSingle();
+
+  const devices = current?.device_ids || [];
+
+  if (body.deviceId && !devices.includes(body.deviceId)) {
+    if (devices.length >= 2) {
+      throw new HttpError(403, "Maximum 2 devices allowed.");
+    }
+
+    await adminDb()
+      .from("profiles")
+      .update({
+        device_ids: [...devices, body.deviceId]
+      })
+      .eq("id", profile.id);
+  }
+
   return json(publicUser(profile));
 }
 
@@ -329,9 +352,41 @@ async function mySignals() {
 }
 
 async function myAnnouncements() {
-  await requireUser();
-  const { data } = await adminDb().from("announcements").select("*").order("created_at", { ascending: false }).limit(20);
-  return json((data || []).map((row) => ({ _id: row.id, title: row.title, body: row.body, createdAt: row.created_at })));
+  const user = await requireUser();
+
+  const { data: profile } = await adminDb()
+    .from("profiles")
+    .select("tier")
+    .eq("id", user.id)
+    .single();
+
+  const tier = profile?.tier || "free";
+
+  const { data } = await adminDb()
+    .from("announcements")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  const allowed = (audience: string) => {
+    if (audience === "anyone") return true;
+    if (audience === "smc") return ["smc", "vip", "vvip"].includes(tier);
+    if (audience === "vip") return ["vip", "vvip"].includes(tier);
+    if (audience === "vvip") return tier === "vvip";
+    return false;
+  };
+
+  return json(
+    (data || [])
+      .filter((row) => allowed(row.audience))
+      .map((row) => ({
+        _id: row.id,
+        title: row.title,
+        body: row.body,
+        audience: row.audience,
+        createdAt: row.created_at
+      }))
+  );
 }
 
 async function myWebinars() {
@@ -404,7 +459,14 @@ async function listCollection(name: string) {
   }
   if (name === "announcements") {
     const { data } = await db.from("announcements").select("*").order("created_at", { ascending: false });
-    return (data || []).map((row) => ({ _id: row.id, title: row.title, body: row.body, createdAt: row.created_at }));
+   return (data || []).map((row) => ({
+  _id: row.id,
+  title: row.title,
+  body: row.body,
+  imageUrl: row.image_url,
+  audience: row.audience,
+  createdAt: row.created_at
+}));
   }
   if (name === "coupons") {
     const { data } = await db.from("coupons").select("*").order("created_at", { ascending: false });
@@ -497,11 +559,24 @@ async function insertCollection(name: string, body: any) {
     return data.id as string;
   }
   if (name === "announcements") {
-    const input = z.object({ title: z.string().min(1).max(200), body: z.string().max(4000).optional().nullable() }).parse(body);
-    const { data, error } = await db.from("announcements").insert({ title: input.title, body: input.body || null }).select("id").single();
+    const input = z.object({
+      title: z.string().min(1).max(200),
+      body: z.string().max(4000).optional().nullable(),
+      imageUrl: z.string().max(500).optional().nullable(),
+      audience: z.enum(["anyone", "smc", "vip", "vvip"]).optional()
+    }).parse(body);
+
+    const { data, error } = await db.from("announcements").insert({
+      title: input.title,
+      body: input.body || null,
+      image_url: input.imageUrl || null,
+      audience: input.audience || "anyone"
+    }).select("id").single();
+    
     if (error || !data) throw new HttpError(400, "Could not save.");
     return data.id as string;
-  }
+}
+
   if (name === "coupons") {
     const input = z.object({ code: z.string().trim().min(2).max(30), percent: z.number().int().min(1).max(100), expiresAt: stamp, active: z.boolean().optional() }).parse(body);
     const { data, error } = await db.from("coupons").insert({ code: input.code.toUpperCase(), percent: input.percent, expires_at: input.expiresAt || null, active: input.active ?? true }).select("id").single();
@@ -596,12 +671,28 @@ async function updateSimple(name: string, id: string, body: any) {
     const res = await db.from("signals").update(patch).eq("id", id).select("id").maybeSingle();
     error = res.error;
     updated = !!res.data;
-  } else if (name === "announcements") {
-    const input = z.object({ title: z.string().min(1).max(200).optional(), body: z.string().max(4000).optional().nullable() }).parse(body);
+ } else if (name === "announcements") {
+    const input = z.object({
+      title: z.string().min(1).max(200).optional(),
+      body: z.string().max(4000).optional().nullable(),
+      imageUrl: z.string().max(500).optional().nullable(),
+      audience: z.enum(["anyone", "smc", "vip", "vvip"]).optional()
+    }).parse(body);
+
     const patch: any = {};
+
     if (input.title !== undefined) patch.title = input.title;
     if (input.body !== undefined) patch.body = input.body || null;
-    const res = await db.from("announcements").update(patch).eq("id", id).select("id").maybeSingle();
+    if (input.imageUrl !== undefined) patch.image_url = input.imageUrl || null;
+    if (input.audience !== undefined) patch.audience = input.audience;
+
+    const res = await db
+      .from("announcements")
+      .update(patch)
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
+
     error = res.error;
     updated = !!res.data;
   } else if (name === "coupons") {
