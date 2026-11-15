@@ -609,9 +609,9 @@ async function adminUpdate(req: Request, params: Record<string, string>) {
         console.log("LESSONS RECEIVED:", JSON.stringify(lessons, null, 2));
       const { error } = await adminDb().rpc("replace_lessons", { p_course: id, p_lessons: lessons });
       if (error) {
-        console.error(error.message);
-        throw new HttpError(400, /not found|does not belong|invalid/i.test(error.message) ? "Could not save lessons." : "Could not save lessons.");
-      }
+  console.error("RPC ERROR:", error);
+  throw new HttpError(400, error.message);
+}
     } else {
       const input = z.object({ ...Object.fromEntries(Object.entries(courseFields).map(([key, schema]) => [key, (schema as z.ZodTypeAny).optional()])), lessons: z.array(z.unknown()).optional() }).parse(body);
       const patch = coursePatch(input);
