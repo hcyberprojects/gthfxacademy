@@ -137,6 +137,7 @@ function Lessons() {
                await put([
                  ...c.lessons,
                  {
+                  _id: crypto.randomUUID(),
                   title: l.title,
                   titleTa: l.titleTa || null,
                   videoUrl: l.videoUrl || null,
@@ -145,8 +146,13 @@ function Lessons() {
                 },
               ]);
 
-                setL({ title: "" });
-                setMsg("Lesson added.");
+                setL({
+                      title: "",
+                      titleTa: "",
+                      videoUrl: "",
+                      pdfUrl: ""
+                    });
+                    setMsg("Lesson added.");
               }}
             >
               Add lesson
