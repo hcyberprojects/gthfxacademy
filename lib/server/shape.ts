@@ -4,13 +4,9 @@ function num(value: unknown, fallback = 0) {
 }
 
 function videoKeyOf(lesson: any) {
-  // YouTube URL
-  if (lesson?.youtube_url) {
-    return lesson.youtube_url;
-  }
-
-  // Uploaded video (R2)
+  // Uploaded video (R2) மட்டும்
   const videos = lesson?.videos;
+
   if (!videos) return null;
 
   if (Array.isArray(videos)) {

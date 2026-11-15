@@ -60,6 +60,8 @@ function Lessons() {
   const c = courses.find((x) => x._id === cid);
 
   const put = async (lessons: any[]) => {
+     console.log("PUT LESSONS:", JSON.stringify(lessons, null, 2));
+
     await api(`/admin/c/courses/${cid}`, {
       method: "PUT",
       body: { lessons },
