@@ -75,9 +75,9 @@ export default function Home() {
         <p className="mt-6 text-sm text-white/60">{t("Payment is by contact: message us on WhatsApp, pay, and we send your Access ID.", "பணம் செலுத்த WhatsApp-ல் தொடர்பு கொள்ளுங்கள். உறுதி செய்த பின் Access ID வழங்கப்படும்.")} <Link href="/payment" className="text-gold-light underline">{t("How it works", "எப்படி?")}</Link></p>
       </section>
 
-      <section id="webinar" className="section">
-        <h2 className="h-display mb-8 text-4xl">{t("Free weekly webinar", "வாராந்திர இலவச வெபினார்")}</h2>
-        {d.webinars.length === 0 && <p className="text-white/60">{t("The next webinar will be announced here.", "அடுத்த வெபினார் விரைவில் அறிவிக்கப்படும்.")}</p>}
+      <section id="event" className="section">
+        <h2 className="h-display mb-8 text-4xl">{t("Events", "நிகழ்வு")}</h2>
+        {d.webinars.length === 0 && <p className="text-white/60">{t("The next event will be announced here.", "அடுத்த நிகழ்வு விரைவில் அறிவிக்கப்படும்.")}</p>}
         <div className="grid gap-6 md:grid-cols-2">{d.webinars.map((w: any) => (
           <div key={w._id} className="glass p-6">
             <h3 className="h-display text-2xl">{lang === "ta" && w.titleTa ? w.titleTa : w.title}</h3>

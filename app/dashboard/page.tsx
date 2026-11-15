@@ -75,7 +75,7 @@ export default function Dashboard() {
           <div className="mt-3 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-gradient-to-r from-gold-deep to-gold-light transition-all duration-700" style={{ width: pct + "%" }} /></div>
         </Link>); })}</div></section>
 
-    <section><h2 className="h-display mb-4 text-3xl">{t("Webinars", "வெபினார்கள்")}</h2>
+    <section><h2 className="h-display mb-4 text-3xl">{t("Events", "வெபினார்கள்")}</h2>
       <div className="grid gap-4 md:grid-cols-2">{webinars.map((w) => (
         <div key={w._id} className="glass p-5"><b>{w.title}</b><p className="text-sm text-gold-light">{w.startsAt && new Date(w.startsAt).toLocaleString()}</p>
           {w.registered ? (w.link ? <a className="btn btn-gold mt-3 !py-2 text-sm" href={w.link} target="_blank" rel="noopener noreferrer">{t("Join", "இணை")}</a> : <p className="mt-2 text-sm">{t("Registered", "பதிவு செய்யப்பட்டது")}</p>) : <button className="btn btn-line mt-3 !py-2 text-sm" onClick={() => reg(w._id)}>{t("Register", "பதிவு செய்")}</button>}</div>))}</div></section>
@@ -85,6 +85,23 @@ export default function Dashboard() {
         <div key={s._id} className="glass p-5"><span className="text-xs uppercase text-gold-light">{s.tier}</span><p className="font-bold">{s.pair} {s.direction}</p><p className="text-sm text-white/70">Entry {s.entry} · SL {s.sl} · TP {s.tp}</p><p className="text-xs text-white/50">{s.note}</p></div>))}</div></section>
 
     <section><h2 className="h-display mb-4 text-3xl">{t("Announcements", "அறிவிப்புகள்")}</h2>
-      <div className="space-y-3">{news.map((n) => <div key={n._id} className="glass p-5"><b>{n.title}</b><p className="text-sm text-white/70">{n.body}</p></div>)}</div></section>
+<div className="space-y-3">
+  {news.map((n) => (
+    <div key={n._id} className="glass p-5">
+
+      {n.imageUrl && (
+        <img
+          src={n.imageUrl}
+          alt={n.title}
+          className="mb-4 w-full rounded-xl"
+        />
+      )}
+
+      <b>{n.title}</b>
+      <p className="text-sm text-white/70">{n.body}</p>
+
+    </div>
+  ))}
+  </div></section>
   </main><Footer /></>);
 }

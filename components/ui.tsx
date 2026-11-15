@@ -20,7 +20,7 @@ export function Navbar() {
   const { user, setUser, lang, setLang, t } = useApp();
   const router = useRouter();
   const logout = async () => { await api("/auth/logout", { method: "POST" }); setUser(null); router.push("/"); };
-  const links: [string, string, string][] = [["/#courses", "Courses", "படிப்புகள்"], ["/#webinar", "Webinar", "வெபினார்"], ["/#signals", "Signals", "சிக்னல்கள்"], ["/#faq", "FAQ", "கேள்விகள்"], ["/#contact", "Contact", "தொடர்பு"]];
+  const links: [string, string, string][] = [["/#courses", "Courses", "படிப்புகள்"], ["/#event", "Events", "நிகழ்வுகள்"], ["/#signals", "Signals", "சிக்னல்கள்"], ["/#faq", "FAQ", "கேள்விகள்"], ["/#contact", "Contact", "தொடர்பு"]];
   return (
     <header className="sticky top-0 z-30 border-b border-gold/15 bg-ink/70 backdrop-blur-xl">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
