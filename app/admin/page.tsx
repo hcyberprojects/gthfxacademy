@@ -137,13 +137,12 @@ function Lessons() {
                await put([
                  ...c.lessons,
                  {
-  _id: crypto.randomUUID(),
-  title: l.title.trim(),
-  titleTa: l.titleTa || null,
-  videoUrl: l.videoUrl || null,
-  pdfUrl: l.pdfUrl || null,
-  order: c.lessons.length,
-},
+                   title: l.title.trim(),
+                   titleTa: l.titleTa || null,
+                   videoUrl: l.videoUrl || null,
+                   pdfUrl: l.pdfUrl || null,
+                   order: c.lessons.length,
+                },
               ]);
 
                 setL({
