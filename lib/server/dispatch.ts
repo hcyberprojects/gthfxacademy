@@ -834,7 +834,18 @@ async function verifyPayment(_req: Request, params: Record<string, string>) {
 
 async function saveSettings(req: Request) {
   await requireStaffUser();
-  const fields = ["logoUrl", "whatsapp", "email", "phone", "facebook", "instagram", "youtube", "telegram"] as const;
+ const fields = [
+  "logoUrl",
+  "whatsapp",
+  "email",
+  "phone",
+  "facebook",
+  "instagram",
+  "youtube",
+  "telegram",
+  "visionTitle",
+  "visionText"
+] as const;
   const body = z.object(Object.fromEntries(fields.map((key) => [key, z.string().max(300).nullable().optional()]))).parse(await readJson(req));
   const row = {
     id: 1,
@@ -846,6 +857,8 @@ async function saveSettings(req: Request) {
     instagram: body.instagram ?? null,
     youtube: body.youtube ?? null,
     telegram: body.telegram ?? null,
+    vision_title: body.visionTitle ?? null,
+    vision_text: body.visionText ?? null,
   };
   const { data, error } = await adminDb().from("settings").upsert(row).select("*").single();
   if (error || !data) throw new HttpError(400, "Could not save.");
