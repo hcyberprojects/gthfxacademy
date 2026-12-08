@@ -67,6 +67,8 @@ const lessonInput = z.object({
   titleTa: z.string().max(200).optional().nullable(),
 
   videoKey: z.string().max(500).optional().nullable(),
+
+  youtubeUrl: z.string().max(1000).optional().nullable(),
   videoUrl: z.string().max(1000).optional().nullable(),
 
   pdfKey: z.string().max(500).optional().nullable(),
