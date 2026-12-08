@@ -2,6 +2,7 @@
 import { useApp } from "@/lib/app";
 import { Footer, Navbar } from "@/components/ui";
 
+
 export default function Payment() {
   const { t, settings } = useApp();
   const steps = [
