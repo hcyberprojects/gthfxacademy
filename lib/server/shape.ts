@@ -128,20 +128,25 @@ createdAt: row.created_at,
 };
 }
 
-export function shapeWebinar(row: any, opts: { link?: boolean; registrations?: string[]; registered?: boolean }) {
-const out: any = {
-_id: row.id,
-title: row.title,
-titleTa: row.title_ta,
-details: row.details,
-startsAt: row.starts_at,
-imageUrl: row.image_url,
-createdAt: row.created_at,
-};
-if (opts.link) out.link = row.link;
-if (opts.registrations) out.registrations = opts.registrations;
-if (typeof opts.registered === "boolean") out.registered = opts.registered;
-return out;
+export function shapeWebinar(
+  row: any,
+  opts: { link?: boolean; registrations?: string[]; registered?: boolean }
+) {
+  const out: any = {
+    _id: row.id,
+    title: row.title,
+    titleTa: row.titleTa || row.title_ta,
+    details: row.details,
+    startsAt: row.startsAt || row.starts_at,
+    imageUrl: row.imageUrl || row.image_url || null,
+    createdAt: row.createdAt || row.created_at,
+  };
+
+  if (opts.link) out.link = row.link;
+  if (opts.registrations) out.registrations = opts.registrations;
+  if (typeof opts.registered === "boolean") out.registered = opts.registered;
+
+  return out;
 }
 
 export const COURSE_COLUMNS = "*, lessons(*, videos(*))";

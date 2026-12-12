@@ -229,7 +229,7 @@ async function home() {
     db.from("faqs").select("*").order("sort_order", { ascending: true }),
     db.from("webinars")
 .select("id, title, title_ta, details, starts_at, link, image_url, created_at")
-.gte("starts_at", since).order("starts_at", { ascending: true }).limit(3),
+.order("starts_at", { ascending: true }).limit(3),
     db.from("reviews").select("*").eq("approved", true).order("created_at", { ascending: false }).limit(12),
     db.from("signals").select("*").order("created_at", { ascending: false }).limit(6),
   ]);
