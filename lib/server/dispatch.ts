@@ -596,41 +596,94 @@ async function insertCollection(name: string, body: any) {
 
 async function adminUpdate(req: Request, params: Record<string, string>) {
   await requireStaffUser();
+
   const id = idOf(params.id);
   const body = await readJson(req);
+
   if (params.n === "payments") {
-    z.object({ status: z.literal("rejected") }).parse(body);
-    const { data } = await adminDb().from("payments").update({ status: "rejected" }).eq("id", id).eq("status", "pending").select("*").maybeSingle();
-    if (!data) throw new HttpError(409, "Payment is not pending.");
+    z.object({
+      status: z.literal("rejected"),
+    }).parse(body);
+
+    const { data } = await adminDb()
+      .from("payments")
+      .update({ status: "rejected" })
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("*")
+      .maybeSingle();
+
+    if (!data) {
+      throw new HttpError(409, "Payment is not pending.");
+    }
+
     return json(shapePayment(data));
   }
+
   if (params.n === "courses") {
-    const keys = Object.keys(body).filter((key) => !META.has(key));
+
+    const keys = Object.keys(body).filter(k => !META.has(k));
+
     if (keys.length === 1 && keys[0] === "lessons") {
+
       const lessons = z.array(lessonInput).max(500).parse(body.lessons);
-        console.log("LESSONS RECEIVED:", JSON.stringify(lessons, null, 2));
-      const { error } = await adminDb().rpc("replace_lessons", { p_course: id, p_lessons: lessons });
+
+      const { error } = await adminDb().rpc("replace_lessons", {
+        p_course: id,
+        p_lessons: lessons,
+      });
+
       if (error) {
-  console.error("RPC ERROR:", error);
-  throw new HttpError(400, error.message);
-}
+        console.error(error);
+        throw new HttpError(400, error.message);
+      }
+
     } else {
-      const input = z.object({ ...Object.fromEntries(Object.entries(courseFields).map(([key, schema]) => [key, (schema as z.ZodTypeAny).optional()])), lessons: z.array(z.unknown()).optional() }).parse(body);
+
+      const input = z.object({
+        ...Object.fromEntries(
+          Object.entries(courseFields).map(([k, v]) => [
+            k,
+            (v as z.ZodTypeAny).optional(),
+          ])
+        ),
+        lessons: z.array(z.unknown()).optional(),
+      }).parse(body);
+
       const patch = coursePatch(input);
+
       if (Object.keys(patch).length) {
-        const { data, error } = await adminDb().from("courses").update(patch).eq("id", id).select("id").maybeSingle();
-        if (error || !data) throw new HttpError(404, "Not found.");
+
+        const { data, error } = await adminDb()
+          .from("courses")
+          .update(patch)
+          .eq("id", id)
+          .select("id")
+          .maybeSingle();
+
+        if (error || !data) {
+          throw new HttpError(404, "Not found.");
+        }
       }
     }
+
     const row = await loadCourse(id);
-    if (!row) throw new HttpError(404, "Not found.");
+
+    if (!row) {
+      throw new HttpError(404, "Not found.");
+    }
+
     return json(shapeCourse(row, true));
   }
-  await updateSimple(params.n, id, body);
-  const rows = await listCollection(params.n);
-  return json(rows.find((row: any) => row._id === id) || { ok: true });
-}
 
+  await updateSimple(params.n, id, body);
+
+  const rows = await listCollection(params.n);
+
+  return json(
+    rows.find((r: any) => r._id === id) || { ok: true }
+  );
+}
 async function updateSimple(name: string, id: string, body: any) {
   const db = adminDb();
   let error: { message: string; code?: string } | null = null;

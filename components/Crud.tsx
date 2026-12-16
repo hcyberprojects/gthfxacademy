@@ -11,6 +11,9 @@ export default function Crud({ name, fields, title }: { name: string; fields: Fi
   useEffect(() => { setF({}); load(); }, [name]);
   const set = (k: string, v: any) =>
   setF((prev: any) => ({ ...prev, [k]: v }));
+  useEffect(() => {
+  console.log("FORM STATE:", f);
+}, [f]);
   const save = async () => { 
   try { 
     console.log("SENDING DATA:", f);
@@ -45,7 +48,11 @@ export default function Crud({ name, fields, title }: { name: string; fields: Fi
       const file = e.target.files?.[0];
       if (file) {
         try {
-          set(x.k, (await uploadFile(file)).publicUrl);
+         const result = await uploadFile(file);
+
+set(x.k, result.publicUrl);
+
+console.log(result.publicUrl);
         } catch (er: any) {
           setMsg(er.message);
         }
