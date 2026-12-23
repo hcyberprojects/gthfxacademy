@@ -510,10 +510,14 @@ async function adminCreate(req: Request, params: Record<string, string>) {
 
   const id = await insertCollection(params.n, body);
 
-  await sendPushNotification(
-    "New Update 🔔",
-    `${params.n} added in GTH Academy`
-  );
+  try {
+    await sendPushNotification(
+      "New Update 🔔",
+      `${params.n} added in GTH Academy`
+    );
+  } catch {
+    console.error("Could not send push notifications for a new admin item.");
+  }
 
   const rows = await listCollection(params.n);
 
