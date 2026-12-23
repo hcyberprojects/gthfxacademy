@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/server/supabase";
-import { firebaseMessaging } from "@/lib/server/firebase-admin";
+import { getFirebaseMessaging } from "@/lib/server/firebase-admin";
 
 
 export async function POST(req: Request) {
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     }));
 
 
-    const result = await firebaseMessaging.sendEach(messages);
+    const result = await getFirebaseMessaging().sendEach(messages);
 
 
     return NextResponse.json({

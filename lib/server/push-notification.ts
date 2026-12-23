@@ -1,4 +1,4 @@
-import { firebaseMessaging } from "@/lib/server/firebase-admin";
+import { getFirebaseMessaging } from "@/lib/server/firebase-admin";
 import { adminDb } from "@/lib/server/supabase";
 
 export async function sendPushNotification(
@@ -11,7 +11,7 @@ export async function sendPushNotification(
 
   if (!tokens || tokens.length === 0) return;
 
-  await firebaseMessaging.sendEach(
+  await getFirebaseMessaging().sendEach(
     tokens.map((item) => ({
       token: item.token,
       notification: {
